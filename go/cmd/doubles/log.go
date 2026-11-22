@@ -28,6 +28,9 @@ type ConsoleLogger struct {
 }
 
 func (l *ConsoleLogger) Log(e Event) {
+	if l.depth < 0 {
+		panic("Pop() called without corresponding Push()")
+	}
 	prefix := strings.Repeat("  ", l.depth)
 	fmt.Println(prefix + e.Summary())
 }
@@ -38,9 +41,7 @@ func (l *ConsoleLogger) Push() {
 
 func (l *ConsoleLogger) Pop() {
 	l.depth--
-	if l.depth < 0 {
-		panic("Pop() called without corresponding Push()")
-	}
+	
 }
 
 type EventRecord struct {
@@ -58,6 +59,12 @@ type RecordingLogger struct {
 func (rl *RecordingLogger) Log(event Event) {
 	if rl.EventRecords == nil {
 		return
+	}
+	if rl.depth < 0 {
+		panic("Pop() called without corresponding Push()")
+	}
+	if rl.EventRecords == nil {
+		rl.EventRecords = new(EventRecords)
 	}
 	tip := rl.EventRecords
 	for range rl.depth {
@@ -78,9 +85,6 @@ func (rl *RecordingLogger) Push() {
 
 func (rl *RecordingLogger) Pop() {
 	rl.depth--
-	if rl.depth < 0 {
-		panic("Pop() called without corresponding Push()")
-	}
 }
 
 func (rl *RecordingLogger) Balanced() bool {
